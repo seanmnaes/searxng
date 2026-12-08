@@ -246,13 +246,15 @@ resource "linode_stackscript" "searxng_setup" {
     "cat > /opt/searxng/settings/settings.yml <<SETTINGS",
     # use_default_settings as a DICT (still merges all other sections) with engines.keep_only:
     # this filters the ~86 default-active engines down to the listed set BEFORE merge, so a
-    # general query fans out to ~13 engines instead of 50+ - the main CPU/RAM/latency lever.
+    # general query fans out to ~12 engines instead of 50+ - the main CPU/RAM/latency lever.
     "use_default_settings:",
     "  engines:",
     "    keep_only:",
     "      - duckduckgo",
     "      - google",
-    "      - brave",
+    # brave (web) removed 2026-12-08: Brave now cloaks result links as relative /go/v1/...
+    # redirector paths, which SearXNG renders as unusable http:///go/v1/... links.
+    # Upstream: searxng/searxng#6967 (open). Re-add once a fix ships.
     "      - startpage",
     "      - mojeek",
     "      - qwant",
@@ -288,7 +290,7 @@ resource "linode_stackscript" "searxng_setup" {
     "  max_request_timeout: 10.0",
     "engines:",
     "  # keep_only filters by name only and does NOT clear the disabled flag; mojeek and",
-    "  # qwant ship disabled:true in the defaults, so re-enable them here to reach 13 active.",
+    "  # qwant ship disabled:true in the defaults, so re-enable them here to reach 12 active.",
     "  - name: mojeek",
     "    disabled: false",
     "  - name: qwant",
